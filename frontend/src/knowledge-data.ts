@@ -1,0 +1,175 @@
+// Knowledge Base and Check My Understanding content for P49. Every claim matches the code in backend/app.
+
+export interface Question {
+  prompt: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+}
+
+export const about = {
+  summary: "An enterprise adoption playbook as an application. A team answers 17 questions across five domains. The engine "
+    + "scores each domain and the whole programme on a 0 to 100 scale, generates gaps from the playbook, and produces an "
+    + "adoption plan that can be exported.",
+  problem: "Before scaling agents, an organisation needs owners, risk tiers, security boundaries, data rules, operating "
+    + "runbooks and trained people. Without a shared method, every team answers these differently.",
+  outcomes: [
+    "Scores are deterministic: the same answers always give the same scores, bands and readiness state.",
+    "Every gap points to a playbook action, an accountable owner role and the evidence a reviewer should ask to see.",
+    "The plan exports as Markdown or JSON. It is a planning artefact, not a certification or a benchmark.",
+  ],
+  notClaimed: "No outcome, cost or benefit is claimed. The sample assessments are labelled illustrative and are not customer data.",
+  chapter: "Book chapter 40 / Operating Model",
+};
+
+export const pipelineSteps = [
+  ["Answer", "17 questions, each 0 to 4"],
+  ["Score", "domain = weighted levels as a percent"],
+  ["Combine", "overall = domain weights x domain scores"],
+  ["Decide", "band, gate failures, readiness state"],
+  ["Plan", "gaps, phases, owners, export"],
+];
+
+export const glossary: [string, string][] = [
+  ["Readiness assessment", "One completed questionnaire for one tenant, with its scorecard, gaps and plan. Stored once and read back unchanged."],
+  ["Domain", "One of five areas scored separately: governance, security, data, operations and people. Each has a weight and an accountable owner role."],
+  ["Question weight", "A positive integer that sets how much a question counts inside its domain. A weight-3 question moves its domain score three times as much as a weight-1 question."],
+  ["Level", "The answer to a question, from 0 (absent) to 4 (optimised). The anchors are shared by every question."],
+  ["Target level", "Level 3, Managed: applied across use cases and checked with evidence. A gap is any answer below the target."],
+  ["Gate question", "A question that blocks readiness when answered below the gate threshold (level 2). A high overall score cannot hide a gate failure."],
+  ["Gap", "A question answered below target. It carries a priority, a severity, the playbook action and the evidence to produce."],
+  ["Priority (P1, P2, P3)", "P1 is an absent answer or a gate below threshold. P2 is ad hoc, or a weight-2 question below target. P3 is the rest. P1 maps to days 0 to 30."],
+  ["Severity", "Question weight multiplied by the distance to target: weight x (3 minus level). Used to order gaps inside a priority."],
+  ["Maturity band", "The label for a score: Initial below 40, Developing from 40, Defined from 60, Managed from 75, Optimising from 90."],
+  ["Readiness state", "Blocked if a gate fails. Conditional if the overall score is below 75 or a P1 gap exists. Ready otherwise."],
+  ["Adoption plan", "The gaps turned into phased, owned actions with the evidence to produce. Exported as Markdown or JSON."],
+  ["Idempotency-Key", "A client-chosen key on a write. The same key with the same payload returns the stored result and never creates a second row."],
+  ["UNKNOWN_OUTCOME (504)", "The write missed its deadline after it may have committed. The caller retries with the same Idempotency-Key."],
+  ["Illustrative sample", "A demonstration assessment, labelled ILLUSTRATIVE. It is not customer data and proves nothing about any real programme."],
+];
+
+export const tools: [string, string, string][] = [
+  ["FastAPI and Pydantic v2", "Backend", "Typed request and response contracts, strict fields and generated OpenAPI with summaries and examples."],
+  ["SQLAlchemy 2 (async) and asyncpg", "Persistence", "One assessments table with a unique (tenant, idempotency key) constraint that makes retried writes safe."],
+  ["PostgreSQL 16", "Database", "Durable records and the constraint that enforces idempotency. Native on port 55473 for local runs; the Compose container is internal."],
+  ["Prometheus client", "Metrics", "Counts of assessments by outcome, gaps by priority, and the scoring-stage duration histogram at /metrics."],
+  ["OpenTelemetry SDK", "Traces", "Spans for scoring and persistence, exported over OTLP to Jaeger in Compose. No answers or names are placed on spans."],
+  ["React 19, TypeScript, Vite", "Frontend", "The questionnaire, the animated SVG radar, the gap list and the plan export, built to static files."],
+  ["nginx", "Serving", "Serves the UI and proxies /api to the backend. The API is not published on the host."],
+  ["Vitest and Playwright", "Testing", "Unit tests for the quiz and the pure logic, and browser checks for the screens and screenshots."],
+  ["Docker Compose", "Runtime", "Brings up database, API, UI and tracing with one command. A test profile runs the backend suite."],
+  ["Not used: LangGraph, an LLM", "Deliberate", "Scoring is rule-based and needs no model. Adding a model would add variability without improving a deterministic rubric."],
+];
+
+export const codeTabs: [string, string][] = [
+  ["model", "The shared scale, target and gate threshold, and the dataclasses for questions and domains"],
+  ["scoring", "The deterministic scoring rules: domain score, overall score, bands and readiness"],
+  ["gaps", "Gap generation, the P1 to P3 priority rules and the stable sort"],
+  ["plan", "Phase windows, sustain items, and the escaped Markdown renderer"],
+  ["evaluate", "Answer validation, the payload hash and the pure evaluation used by the API"],
+  ["service", "Idempotent create, the deadline, bounded retries and the export"],
+  ["governance", "Domain 1: ownership, risk tiers and measurable outcomes"],
+  ["security", "Domain 2: least privilege, tenant isolation, untrusted input and threat models"],
+  ["data", "Domain 3: classification, retention and redaction"],
+  ["operations", "Domain 4: observability, deadlines, runbooks and versioned releases"],
+  ["people", "Domain 5: training, the human intervention path and adoption measurement"],
+  ["repository", "The persistence port and the in-memory adapter used by tests"],
+  ["store", "The SQLAlchemy table with the unique constraint and the Postgres adapter"],
+  ["contracts", "Versioned schemas with strict fields, bounds and the error type"],
+  ["api", "Routes, authentication, roles, tenant scope and the error envelope"],
+];
+
+export const quizzes: Record<string, Question[]> = {
+  "Scoring and Maturity": [
+    { prompt: "How is a domain score computed?",
+      options: ["The average of its answers", "100 times the weighted sum of levels divided by 4 times the sum of weights", "The highest answer in the domain", "A model's judgement of the answers"],
+      correct: 1, explanation: "Each question contributes weight x level. The total is divided by the largest possible total (4 x the sum of weights) and scaled to 100." },
+    { prompt: "How is the overall score combined from the five domains?",
+      options: ["An unweighted mean", "The sum of the domain scores", "Domain weight x domain score, summed, divided by 100", "The lowest domain score"],
+      correct: 2, explanation: "Domain weights are 20, 25, 20, 20 and 15, summing to 100, so the overall score is a weighted percentage." },
+    { prompt: "All 17 answers are level 3. What are the overall score and band?",
+      options: ["60.0 and Defined", "75.0 and Managed", "90.0 and Optimising", "50.0 and Developing"],
+      correct: 1, explanation: "Level 3 is 75 percent of the maximum in every domain, so the overall score is 75.0, which is the Managed band." },
+    { prompt: "A domain has governance answers gov-1 = 4 (weight 2), gov-2 = 4 (weight 2) and gov-3 = 0 (weight 1). What is the governance score?",
+      options: ["66.7", "80.0", "75.0", "100.0"],
+      correct: 1, explanation: "(2x4 + 2x4 + 1x0) / (4 x 5) = 16 / 20 = 80.0." },
+    { prompt: "Why are scores rounded half-up to one decimal place?",
+      options: ["To hide small differences", "So the same answers always display the same number", "Because the database requires it", "To match a vendor's pricing"],
+      correct: 1, explanation: "Rounding is fixed and documented, so a reviewer can recompute a score by hand and get the same figure." },
+    { prompt: "Which level is the target that a gap is measured against?",
+      options: ["Level 2, Defined", "Level 3, Managed", "Level 4, Optimised", "Level 1, Ad hoc"],
+      correct: 1, explanation: "Managed means applied across use cases and checked with evidence. Any answer below 3 is a gap." },
+    { prompt: "Which band does an overall score of 74.9 fall into?",
+      options: ["Developing", "Defined", "Managed", "Optimising"],
+      correct: 1, explanation: "Defined runs from 60 up to, but not including, 75. Managed starts at 75." },
+  ],
+  "Gaps and the Adoption Plan": [
+    { prompt: "Which answer makes a gap Priority 1 (P1)?",
+      options: ["Ad hoc on a weight-1 question", "Defined on a weight-2 question", "An absent answer (level 0), or a gate question below level 2", "Managed on a gate question"],
+      correct: 2, explanation: "P1 covers an absent answer, and any gate question below the gate threshold of 2." },
+    { prompt: "How is gap severity calculated?",
+      options: ["weight x (3 minus level)", "level x 25", "weight only", "100 minus the domain score"],
+      correct: 0, explanation: "Severity is the question weight times the distance to the target level, which is 3." },
+    { prompt: "A weight-2 non-gate question is at level 2. Which priority does it get?",
+      options: ["P1", "P2", "P3", "No gap"],
+      correct: 1, explanation: "Level 2 is below target, and weight 2 or more puts the gap in P2. A weight-1 question at level 2 would be P3." },
+    { prompt: "What do the three priority windows mean?",
+      options: ["Days 0-30, 31-60 and 61-90", "Weeks 1-4, 5-8 and 9-12 with no owner", "Quarters for budget only", "Years 1 to 3"],
+      correct: 0, explanation: "The plan groups P1, P2 and P3 gaps into 30-day windows. They are planning windows, not promised dates." },
+    { prompt: "What does the plan contain when there are no gaps at all?",
+      options: ["An empty plan", "One sustain item per domain that refreshes evidence", "A certification letter", "A cost estimate"],
+      correct: 1, explanation: "Every domain gets a Sustain item, so the plan still says what to keep current. No certification is implied." },
+    { prompt: "How are gaps ordered in the list?",
+      options: ["Alphabetically by question id", "By priority first, then by severity (highest first)", "By the date they were answered", "Randomly to avoid bias"],
+      correct: 1, explanation: "Priority ranks first, then severity, then domain and question order. The order is stable across runs." },
+    { prompt: "Which export formats does the adoption plan support?",
+      options: ["Only PDF", "Markdown and JSON, both as attachments", "Only CSV", "Word and Excel only"],
+      correct: 1, explanation: "Markdown is for people and JSON is for systems. Both carry the scorecard, the plan and the disclaimer." },
+  ],
+  "Security, Tenancy and Data": [
+    { prompt: "Where does the tenant for a request come from?",
+      options: ["The request body", "The X-Tenant-ID header", "The API key's credential mapping, never the request", "The model's output"],
+      correct: 2, explanation: "The tenant is bound to the API key. Body fields with a tenant id are rejected, and headers are ignored." },
+    { prompt: "A reader asks for an assessment owned by another tenant. What does the API return?",
+      options: ["403 with the owner's tenant name", "404 NOT_FOUND, the same as for a missing id", "The assessment, read-only", "An empty 200"],
+      correct: 1, explanation: "Returning 404 for both cases stops callers from probing which ids exist in other tenants." },
+    { prompt: "Same Idempotency-Key and same payload are sent twice. What happens on the second call?",
+      options: ["A duplicate assessment is created", "200 with outcome replayed and the same id", "409 always", "The second call is ignored silently"],
+      correct: 1, explanation: "The stored result is returned. Only a different payload under the same key is a 409 conflict." },
+    { prompt: "A write returns 504 UNKNOWN_OUTCOME. What should the caller do?",
+      options: ["Assume it failed and give up", "Retry with the same Idempotency-Key", "Create a new key and submit", "Delete the assessment"],
+      correct: 1, explanation: "The row may already exist. The same key makes the retry safe, because it replays instead of duplicating." },
+    { prompt: "Why are names and purposes escaped in the Markdown export?",
+      options: ["To shorten the file", "To stop user text from injecting links, HTML or table breaks", "Because Markdown cannot hold letters", "To comply with a font rule"],
+      correct: 1, explanation: "User-supplied text is untrusted. Escaping keeps it as text in the exported document." },
+    { prompt: "What should the purpose field contain?",
+      options: ["Names of the people involved", "Why the assessment is run, with no personal data", "Customer email addresses", "The full questionnaire answers"],
+      correct: 1, explanation: "Data minimisation: keep the purpose short and free of personal data. The scoring does not read it." },
+    { prompt: "Which role may create an assessment?",
+      options: ["reader", "assessor", "Any key holder", "Only the database administrator"],
+      correct: 1, explanation: "Assessor may write. Reader may read and export. Unknown roles are rejected at the Principal schema." },
+  ],
+  "Governance and Operations": [
+    { prompt: "An assessment scores 88 overall, but one gate question is at level 1. What is its readiness state?",
+      options: ["ready", "conditional", "blocked", "Managed"],
+      correct: 2, explanation: "A gate failure blocks readiness whatever the overall score. The state is blocked." },
+    { prompt: "What is the purpose of a risk tier in governance?",
+      options: ["To set the price", "To attach tier-specific controls such as review and approval to each use case", "To rank staff", "To choose a model vendor"],
+      correct: 1, explanation: "Risk tiers decide which controls a use case needs. The playbook asks for them explicitly." },
+    { prompt: "Which operations endpoints are public for monitoring?",
+      options: ["/health/live, /health/ready and /metrics", "Only /api/v1/assessments", "None; everything needs a key", "/docs only"],
+      correct: 0, explanation: "Liveness, readiness and Prometheus metrics do not need a key, so monitors can reach them." },
+    { prompt: "Which fields version the contract and the rules?",
+      options: ["questionnaire_version and scoring_version", "The file modification time", "The host name", "A random uuid per request"],
+      correct: 0, explanation: "Both appear in the session and assessment responses, so a result can be tied to the rules that produced it." },
+    { prompt: "How are database errors retried?",
+      options: ["Without limit until success", "Never", "A bounded number of times with a short backoff, then 503", "Once, immediately"],
+      correct: 2, explanation: "Transient errors are retried up to the configured maximum, then the caller gets 503 and can retry with the same key." },
+    { prompt: "Who is accountable for a gap in the security domain?",
+      options: ["The UI designer", "The security reviewer role named in the domain", "Whoever is logged in", "No one"],
+      correct: 1, explanation: "Each domain names its owner role, and gaps and plan items carry that owner." },
+    { prompt: "How should the sample assessments be treated?",
+      options: ["As customer data", "As illustrative demonstrations, labelled as such and not as evidence", "As a benchmark result", "As a certification"],
+      correct: 1, explanation: "The samples are labelled ILLUSTRATIVE. They exist to demonstrate the workflow, not to make claims." },
+  ],
+};

@@ -1,0 +1,48 @@
+[
+  {
+    "name": "ILLUSTRATIVE early-stage pilot",
+    "purpose": "Illustrative sample: one internal assistant before any governance review. Not customer data.",
+    "answers": {
+      "gov-1": 1,
+      "gov-2": 0,
+      "gov-3": 1,
+      "sec-1": 1,
+      "sec-2": 2,
+      "sec-3": 0,
+      "sec-4": 1,
+      "dat-1": 1,
+      "dat-2": 0,
+      "dat-3": 1,
+      "ops-1": 1,
+      "ops-2": 1,
+      "ops-3": 0,
+      "ops-4": 2,
+      "ppl-1": 1,
+      "ppl-2": 0,
+      "ppl-3": 0
+    }
+  },
+  {
+    "name": "ILLUSTRATIVE mid-maturity review",
+    "purpose": "Illustrative sample: quarterly readiness check. Not customer data and not a benchmark.",
+    "answers": {
+      "gov-1": 3,
+      "gov-2": 2,
+      "gov-3": 2,
+      "sec-1": 3,
+      "sec-2": 3,
+      "sec-3": 2,
+      "sec-4": 2,
+      "dat-1": 2,
+      "dat-2": 2,
+      "dat-3": 1,
+      "ops-1": 3,
+      "ops-2": 2,
+      "ops-3": 2,
+      "ops-4": 3,
+      "ppl-1": 2,
+      "ppl-2": 2,
+      "ppl-3": 1
+    }
+  }
+]

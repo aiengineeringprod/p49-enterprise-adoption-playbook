@@ -1,0 +1,94 @@
+/* P49 additions: radar, questionnaire, gaps, plan. Motion stops under prefers-reduced-motion. */
+.radar-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.radar-card,.score-card{padding:22px}
+.radar-figure{margin:0}
+.radar{width:100%;max-width:440px;display:block;margin:0 auto;height:auto}
+.radar-ring{fill:none;stroke:#d8e2dc;stroke-width:1}
+.radar-axis{stroke:#d8e2dc;stroke-width:1}
+.radar-shape{fill:rgba(25,126,110,.22);stroke:#197e6e;stroke-width:2;stroke-linejoin:round}
+.radar-dot{fill:#197e6e}
+.radar-label{font-size:11px;fill:#33433b;font-weight:600}
+.radar-score{font-size:10px;fill:#197e6e;font-weight:500}
+.radar-figure figcaption{font-size:11px;text-align:center;margin-top:8px}
+.overall-score{display:block;font-size:52px;letter-spacing:-2px;line-height:1.1;margin-top:6px}
+.overall-score.tone-low{color:#b45f55}.overall-score.tone-mid{color:#b08537}.overall-score.tone-high{color:#2e7c61}
+.band-label{display:block;font-size:13px;color:#52636e;margin:4px 0 10px}
+.readiness-pill{display:inline-block;font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;text-transform:capitalize}
+.readiness-blocked{background:#fcf0ed;color:#b45f55}
+.readiness-conditional{background:#fff8e9;color:#8a6d2f}
+.readiness-ready{background:#eaf6ef;color:#2e7c61}
+.domain-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
+.domain-table th,.domain-table td,.plan-table th,.plan-table td{text-align:left;padding:9px 8px;border-bottom:1px solid #edf1ef;vertical-align:top}
+.assessment-picker{display:block;max-width:420px;margin-bottom:18px;font-size:11px}
+.assessment-picker select{width:100%;margin-top:6px;padding:9px;font-size:12px}
+.assessment-form{padding:22px}
+.domain-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.domain-tabs button{border:1px solid #d9e0e3;background:#fff;border-radius:6px;padding:9px 12px;font-size:11px;color:#52636e}
+.domain-tabs button.selected{background:#e3f0e9;border-color:#9ccab5;color:#2e7c61}
+.domain-tabs small{color:#849099}
+.domain-purpose{font-size:12px;line-height:1.6;margin:0 0 18px}
+.question-fields{border:0;padding:0;margin:0 0 18px}
+.question-field{padding:14px 0;border-bottom:1px solid #edf1ef}
+.question-field legend{float:left;width:100%;margin-bottom:10px;padding:0}
+.question-prompt{display:block;font-size:13px;font-weight:600;margin-top:6px;line-height:1.5}
+.level-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;clear:both}
+.level{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #d9e0e3;border-radius:6px;padding:9px 4px;font-size:10px;text-align:center;cursor:pointer;background:#fafcfb}
+.level input{position:absolute;opacity:0;pointer-events:none}
+.level.chosen{background:#eaf4ee;border-color:#71b497;color:#26794f}
+.level-number{font-size:15px;font-weight:700}
+.domain-nav{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px}
+.submit-block{display:grid;gap:12px;max-width:560px}
+.submit-block .field{display:grid;gap:5px;font-size:11px}
+.submit-block input{padding:9px;font-size:12px}
+.progress{display:flex;align-items:center;gap:6px;font-size:11px;color:#52636e;margin:0}
+.warning-note{font-size:11px;background:#fff8e9;color:#8a6d2f;border:1px solid #f5e8c9;border-radius:6px;padding:10px;margin:0}
+.sample-button{margin-top:14px}
+.anchor-key{margin-top:16px;font-size:11px}
+.anchor-key li{margin:4px 0}
+.gap-list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.gap-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px}
+.gap-card h3{font-size:14px;line-height:1.5;margin:10px 0}
+.gap-meta{font-size:11px;color:#6b7a84}
+.gap-card p{font-size:12px;line-height:1.6;margin:6px 0}
+.priority-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:4px 8px;border-radius:5px}
+.priority-badge.P1{background:#fcf0ed;color:#b45f55}
+.priority-badge.P2{background:#fff8e9;color:#8a6d2f}
+.priority-badge.P3{background:#eaf0fb;color:#517db8}
+.gate-badge{font-size:10px;background:#1f2d38;color:#fff;padding:4px 7px;border-radius:5px}
+.empty-state{text-align:center;padding:32px}
+.phase-track{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:0;margin:0 0 20px}
+.phase-step{display:grid;gap:4px;border:1px solid #d4eadb;background:#f3f9f6;border-radius:8px;padding:14px;animation:phase-in .4s ease-out both}
+.phase-name{font-weight:700;font-size:13px;color:#2e7c61}
+.plan-actions{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.plan-group{margin-bottom:16px}
+.plan-group h3{font-size:14px;margin:0 0 8px}
+.plan-table{width:100%;border-collapse:collapse;font-size:11px}
+.plan-table th{font-size:10px;color:#6b7a84}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tool-card h3{font-size:14px;margin:8px 0}
+.tool-card p{font-size:12px;line-height:1.6;margin:0}
+.glossary{display:grid;gap:12px;margin:0}
+.glossary-row{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:16px;padding:16px 20px}
+.glossary-row dt{font-weight:700;font-size:13px}
+.glossary-row dd{margin:0;font-size:12px;line-height:1.6}
+.pipeline-list{font-size:12px;line-height:1.9;padding-left:18px}
+.explain-line{display:flex;align-items:center;gap:6px;font-size:12px;color:#52636e}
+.source-view{background:#14222c;color:#b8d8ca;padding:20px;border-radius:8px;font-size:11px;line-height:1.7;overflow:auto;max-height:680px;white-space:pre}
+.api-row{display:flex;align-items:center;gap:16px;padding:14px 18px}
+.api-row p{font-size:11px;margin:4px 0 0}
+.http-method{font-size:10px;font-weight:700;min-width:52px;text-align:center;border-radius:4px;padding:6px 0;background:#eaf1fa;color:#638bc5}
+.http-method.post{background:#e9f4ed;color:#3a9874}
+.infographic-node{animation:node-in .5s ease-out both}
+@keyframes phase-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes node-in{from{opacity:0}to{opacity:1}}
+@media (max-width:860px){
+  .radar-layout{grid-template-columns:1fr}
+  .level-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .glossary-row{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .level-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .phase-step,.infographic-node{animation:none!important}
+}
