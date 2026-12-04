@@ -11,12 +11,13 @@ import { ApiError, apiRequest, downloadExport, newIdempotencyKey } from "./api";
 import GapList from "./GapList";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import Radar from "./Radar";
 import { bandTone, readinessLabel, round1 } from "./logic";
 import type { Assessment, AssessmentSummary, ApiOperation, QuestionnaireView, Session } from "./types";
 
 const WORKSPACE = ["Assessment", "Maturity Radar", "Gap List", "Adoption Plan"];
-const KNOWLEDGE_PAGES = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const QUIZ_PAGE = "Check My Understanding";
 const WORKSPACE_ICONS: LucideIcon[] = [ListChecks, RadarIcon, Gauge, FileText];
 const KNOWLEDGE_ICONS: LucideIcon[] = [FileText, Code2, Layers, BookOpen, Braces];
@@ -282,6 +283,7 @@ export default function App() {
           {(["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary"].includes(page)) && (
             <Knowledge page={page} module={module} setModule={setModule} apiKey={key} />
           )}
+          {page === "From the Book" && <BookLink />}
           {page === QUIZ_PAGE && <Quiz />}
         </main>
         <footer><span>P49 Enterprise Adoption Playbook</span><span>Deterministic rules. No model calls.</span></footer>
