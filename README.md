@@ -84,3 +84,27 @@ workspace path contains one and jsdom suites fail there.
 - Traces need an OTLP endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`). Their Jaeger view was not verified in this build.
 - The questionnaire is fixed in code (version 2026.1). Changing it means changing the domain files and bumping versions.
 - The sample assessments are illustrative. The rubric measures documented evidence, not whether a programme works.
+
+<!-- COMPOSE_CI:START -->
+## Portable Compose CI
+
+The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull requests,
+pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
+and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
+and Swagger through the UI proxy.
+Browser scenarios are not part of this project's baseline CI gate.
+
+Run the same checks from this project directory:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p49
+```
+
+CI generates temporary credentials from `.env.example`; it does not read or
+overwrite your `.env`. It removes only its own temporary Compose stack and volumes.
+Safe summaries, redacted logs and available browser screenshots are written to
+`ci-artifacts/` (git-ignored). No Azure credentials or paid model calls are required.
+
+Workflow presence/configuration validation is not a hosted CI success claim,
+live Azure verification or production certification.
+<!-- COMPOSE_CI:END -->
