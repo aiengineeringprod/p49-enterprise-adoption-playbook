@@ -20,7 +20,14 @@ const WORKSPACE = ["Assessment", "Maturity Radar", "Gap List", "Adoption Plan"];
 const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const QUIZ_PAGE = "Check My Understanding";
 const WORKSPACE_ICONS: LucideIcon[] = [ListChecks, RadarIcon, Gauge, FileText];
-const KNOWLEDGE_ICONS: LucideIcon[] = [FileText, Code2, Layers, BookOpen, Braces];
+const KNOWLEDGE_ICONS: Record<string, LucideIcon> = {
+  "About this Project": FileText,
+  "From the Book": BookOpen,
+  "Code Explained": Code2,
+  "Tools & Frameworks": Layers,
+  "Term Glossary": BookOpen,
+  "API Explorer": Braces,
+};
 const RETRYABLE = new Set(["UNKNOWN_OUTCOME", "DEPENDENCY_UNAVAILABLE"]);
 
 const message = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
@@ -177,7 +184,7 @@ export default function App() {
           <span className="nav-label">WORKSPACE</span>
           {WORKSPACE.map((label, index) => nav(label, WORKSPACE_ICONS[index]))}
           <span className="nav-label knowledge-label"><BookOpen size={13} /> KNOWLEDGE BASE</span>
-          {KNOWLEDGE_PAGES.map((label, index) => nav(label, KNOWLEDGE_ICONS[index], true))}
+          {KNOWLEDGE_PAGES.map((label) => nav(label, KNOWLEDGE_ICONS[label] ?? BookOpen, true))}
         </nav>
         <div className="sidebar-bottom">
           {nav(QUIZ_PAGE, CircleHelp)}

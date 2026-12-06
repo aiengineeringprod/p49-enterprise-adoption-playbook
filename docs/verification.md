@@ -1,5 +1,52 @@
 # Verification
 
+## Current fixture/container release (2026-12-06)
+
+The [source-matched release report](../../../quality/ci-checks/p49-browser-release/results.json)
+records **97 backend, 29 frontend and 5 browser tests passing, with zero skips**.
+Runtime/test image builds, fresh PostgreSQL/pgvector readiness, UI-proxied OpenAPI
+(10 paths), Swagger and owned cleanup passed. The 10 README-linked screenshots
+were refreshed and byte-compared with the release captures.
+
+Run from this project directory after installing frontend dependencies and Chromium:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p49 --browser
+```
+
+CI requires a learning-tenant assessor and generates random temporary credentials
+from `.env.example`, without reading `.env`. Missing credentials fail rather than
+skip. Browser checks load labelled illustrative samples, complete all 17
+questionnaire answers at level four, require a 100-point ready score with five
+domains and no gaps, and export JSON whose plan matches the scored assessment.
+They also grade a quiz of at least seven questions, check API Explorer, and
+require mobile questionnaire controls to stay within a one-pixel overflow allowance.
+The screenshot helper is a mandatory hook, including live scoring source,
+Knowledge Base sections and graded quiz content.
+
+Named Knowledge Base icons fix the six-menu/five-icon initial-render crash, with
+a component regression. The mobile test exposed 81 pixels of overflow from
+invisible absolute radio inputs inheriting the global 100% input width. Explicit
+one-pixel hidden-input dimensions fix the cause without clipping the questionnaire
+or weakening the assertion. Browser actions click visible labels and confirm the
+native radio selection; connection readiness uses the main heading, not the
+sidebar session text hidden on mobile. Earlier build/test assertion failures and
+the failing mobile measurements remain archived alongside the final report.
+Exact namespace checks confirm no owned containers or volumes remain.
+
+All 97 backend tests, including the PostgreSQL cases, ran in the container.
+Jaeger starts in the fixture stack, but end-to-end trace delivery was not
+independently asserted. This is a source-fingerprinted working-tree fixture
+release, **not** clean-checkout reproduction, hosted Actions, live Azure, SSO,
+enterprise adoption outcomes or independent acceptance. Existing databases and
+volumes were not migrated; production retention, identity and workload limits
+remain open.
+
+## Historical native report
+
+Everything below describes the earlier native verification. Its Docker-unavailable
+statements and smaller browser/frontend counts are historical.
+
 Status as of this build. Each row says how it was checked and what was not.
 
 ## Environment and runs

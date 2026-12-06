@@ -79,6 +79,11 @@ def browser_environment(config: dict, project_id: str, base_url: str, screenshot
             env[f"{prefix}_STEWARD_KEY"] = key
         if role == "reader":
             env[f"{prefix}_READER_KEY"] = key
+    principals = [key for key, identity in identities.items()
+                  if identity.get('tenant_id') == 'learning-lab' and identity.get('role') == 'assessor']
+    if not principals:
+        raise ValueError('P49 browser scenarios require a assessor principal')
+    env[f"{prefix}_ASSESSOR_KEY"] = principals[0]
     return env
 
 

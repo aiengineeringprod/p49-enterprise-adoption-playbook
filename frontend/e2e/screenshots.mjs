@@ -1,15 +1,15 @@
 // Captures the running app with Playwright. Run with node directly (not npx):
-//   P49_E2E_KEY=<assessor key> P49_OUT_DIR=<abs path to docs/screenshots> node e2e/screenshots.mjs
+//   P49_ASSESSOR_KEY=<assessor key> P49_SCREENSHOT_DIR=<output directory> node e2e/screenshots.mjs
 // The key is read from the environment and never written to disk.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 
 const BASE = process.env.P49_BASE_URL || "http://127.0.0.1:5249";
-const KEY = process.env.P49_E2E_KEY;
-const OUT = process.env.P49_OUT_DIR;
+const KEY = process.env.P49_ASSESSOR_KEY || process.env.P49_E2E_KEY;
+const OUT = process.env.P49_SCREENSHOT_DIR || process.env.P49_OUT_DIR;
 if (!KEY || !OUT) {
-  console.error("Set P49_E2E_KEY and P49_OUT_DIR");
+  console.error("Set P49_ASSESSOR_KEY and P49_SCREENSHOT_DIR");
   process.exit(2);
 }
 mkdirSync(OUT, { recursive: true });
@@ -22,20 +22,19 @@ page.on("pageerror", (error) => errors.push(error.message));
 let count = 0;
 
 const shot = async (name) => {
-  await page.waitForTimeout(350);
   await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: false });
   count += 1;
   console.log("captured", name);
 };
 const go = async (label) => {
   await page.getByRole("button", { name: label, exact: true }).first().click();
-  await page.waitForTimeout(250);
 };
 
 await page.goto(BASE + "/");
 await page.getByLabel("API key").fill(KEY);
 await page.getByRole("button", { name: "Connect" }).click();
-await page.getByText("Connected workspace").waitFor();
+await page.getByRole("heading", { name: "Adoption readiness questionnaire" }).waitFor();
+await expect(page.getByRole("button", { name: "Score assessment", exact: true })).toBeDisabled();
 await shot("01-assessment-form");
 
 await page.getByRole("button", { name: "Load illustrative samples" }).first().click();
@@ -59,6 +58,7 @@ await shot("05-about-project");
 await go("Code Explained");
 await page.getByRole("tab", { name: "scoring" }).click();
 await page.getByLabel("Source of scoring").waitFor();
+await expect(page.getByLabel("Source of scoring")).toContainText("def ");
 await shot("06-code-explained");
 
 await go("Tools & Frameworks");
@@ -75,6 +75,14 @@ await shot("09-api-explorer");
 
 await page.getByRole("button", { name: "Check My Understanding" }).click();
 await page.getByRole("heading", { name: "Check My Understanding" }).waitFor();
+const questions = page.locator(".question");
+const total = await questions.count();
+expect(total).toBeGreaterThanOrEqual(7);
+for (let index = 0; index < total; index += 1) {
+  await questions.nth(index).getByRole("button").first().click();
+}
+await page.getByRole("button", { name: /Check all \d+ answers/ }).click();
+await expect(page.locator(".quiz-score[role='status']")).toContainText(`/ ${total} correct`);
 await shot("10-check-my-understanding");
 
 await browser.close();

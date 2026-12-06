@@ -10,9 +10,9 @@ curl -s http://127.0.0.1:5249/health/ready # {"status":"ready"} through nginx to
 Tests in containers: `docker compose --profile test run --rm tests` (backend) and `docker compose --profile test run --rm ui-tests` (frontend).
 Jaeger UI for traces: http://127.0.0.1:16749.
 
-> **Status:** Docker Compose was **not run** in the environment that built this project, because the Docker engine did
-> not respond. The commands above are written but not executed. The native run below is the verified path. See
-> [docs/verification.md](docs/verification.md).
+> **Verification:** Current source-matched fixture/container evidence is recorded in
+> [docs/verification.md](docs/verification.md). The earlier native report is preserved
+> separately; neither report establishes live Azure or independent acceptance.
 
 ## What it does
 Teams answer 17 questions across five domains (governance, security, data, operations, people). The engine:
@@ -46,8 +46,8 @@ cd ../frontend && npm ci && npm run build && node node_modules/vite/bin/vite.js 
 ## Tests
 ```bash
 cd backend && TEST_DATABASE_URL=postgresql+asyncpg://p49@127.0.0.1:55473/p49_test python -m pytest -q   # 97 tests
-cd frontend && node node_modules/typescript/bin/tsc --noEmit && node node_modules/vitest/vitest.mjs run  # 28 tests
-cd frontend && P49_E2E_KEY=<assessor key> node node_modules/@playwright/test/cli.js test                  # 4 browser tests
+cd frontend && node node_modules/typescript/bin/tsc --noEmit && node node_modules/vitest/vitest.mjs run  # 29 tests
+cd frontend && P49_ASSESSOR_KEY=<assessor key> node node_modules/@playwright/test/cli.js test
 ```
 Without `TEST_DATABASE_URL` the three Postgres tests skip. Vitest is run from a path without a colon, because the
 workspace path contains one and jsdom suites fail there.
@@ -92,12 +92,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p49
+python3 .github/scripts/compose_ci.py --project-id p49 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or

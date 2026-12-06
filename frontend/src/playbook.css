@@ -33,7 +33,7 @@
 .question-prompt{display:block;font-size:13px;font-weight:600;margin-top:6px;line-height:1.5}
 .level-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;clear:both}
 .level{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #d9e0e3;border-radius:6px;padding:9px 4px;font-size:10px;text-align:center;cursor:pointer;background:#fafcfb}
-.level input{position:absolute;opacity:0;pointer-events:none}
+.level input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;padding:0;margin:0}
 .level.chosen{background:#eaf4ee;border-color:#71b497;color:#26794f}
 .level-number{font-size:15px;font-weight:700}
 .domain-nav{display:flex;justify-content:space-between;gap:10px;margin-bottom:18px}
